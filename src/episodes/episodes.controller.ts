@@ -15,8 +15,8 @@ export class EpisodesController {
     findEpisodeById() {
         return 'This action returns an episode by id';
     }
-    @Post()
-    createEpisode(@Body() input:any) {
-        return 'This action creates a new episode';
+    @Post("create")
+    createEpisode(@Body() input: any) {
+        return {message:'This action creates a new episode',input};
     }
 }

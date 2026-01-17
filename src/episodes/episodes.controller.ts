@@ -1,22 +1,38 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, DefaultValuePipe, Get, HttpException, HttpStatus, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
+import { EpisodesService } from './episodes.service';
+import { CreateEpisodeDTO } from './dto/create-episode.dto';
+import { ConfigService } from 'src/config/config.service';
 
 @Controller('episodes')
 export class EpisodesController {
+    constructor(private episodeService: EpisodesService,
+        private configService: ConfigService
+    ) {
+    }
     @Get()
-    getAllEpisodes(@Query() sort: 'asc' | 'desc' = 'desc') {
-        return 'This action returns all episodes';
+    getAllEpisodes(@Query() sort: 'asc' | 'desc' = 'desc',
+        @Query('limit', new DefaultValuePipe(100), ParseIntPipe) limit: number
+) {
+        return this.episodeService.findAll(sort)
     }
 
     @Get("featured")
     getFeaturedEpisodes() {
-        return 'This action returns featured episodes';
+        return this.episodeService.findFeatured()
     }
     @Get(":id")
-    findEpisodeById() {
-        return 'This action returns an episode by id';
+    async findEpisodeById(@Param() id: string) {
+        if (!id) {
+            throw new HttpException('ID parameter is required', HttpStatus.NOT_FOUND);
+        }
+        const episode = await this.episodeService.findById(id);
+        if (!episode) {
+            throw new HttpException('Episode not found', HttpStatus.NOT_FOUND);
+        }
+        return episode;
     }
     @Post("create")
-    createEpisode(@Body() input: any) {
-        return {message:'This action creates a new episode',input};
+    createEpisode(@Body() input: CreateEpisodeDTO) {
+        return this.episodeService.create(input)
     }
 }
